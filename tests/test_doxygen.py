@@ -50,6 +50,34 @@ class TestDoxygenWarnings(TestCase):
         self.assertEqual(self.warnings.return_count(), 2)
         self.assertEqual([f"{duterr1.strip()}", f"{duterr2.strip()}"], self.caplog.messages)
 
+    def test_indented_parameters_are_part_of_the_finding(self):
+        checker = self.warnings.get_checker("doxygen")
+        checker.cq_enabled = True
+        description = "The following parameters of handleMessage() are not documented:\n" \
+                      "  parameter 'message'\n\tparameter 'dispose'"
+        self.warnings.check(f"src/input.c:485: warning: {description}\n"
+                            "  src/next.c:9: error: a separate error\n"
+                            "Unrelated build output\n")
+
+        self.assertEqual(self.warnings.return_count(), 2)
+        first, second = checker.cq_findings
+        self.assertEqual(first["description"], description)
+        self.assertEqual(first["location"]["positions"]["begin"]["line"], 485)
+        self.assertEqual(second["description"], "a separate error")
+        self.assertEqual(second["severity"], "critical")
+
+    def test_indented_diagnostics_stay_separate(self):
+        self.warnings.check("main.c:2: warning: first\r\n"
+                            "  parameter 'value'\r\n"
+                            "  <unknown>:3: Warning: second\r\n"
+                            "  warning: third\r\n")
+        self.assertEqual(self.warnings.return_count(), 3)
+        self.assertEqual(self.caplog.messages, [
+            "main.c:2: warning: first\r\n  parameter 'value'",
+            "<unknown>:3: Warning: second",
+            "warning: third",
+        ])
+
     def test_git_warning(self):
         duterr1 = "testfile.c:6: warning: group test: ignoring title \"Some test functions\" that does not match "\
                   "old title \"Some freaky test functions\"\n"
