@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Command Line Warnings Plugin &#8212; warning-plugin 6.2.0 documentation</title>
+    <title>Command Line Warnings Plugin &#8212; warning-plugin 6.2.1 documentation</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=34bb78ad" />
     <link rel="stylesheet" type="text/css" href="_static/pydoctheme.css?v=8635fa60" />
     
-    <script src="_static/documentation_options.js?v=f13f159b"></script>
+    <script src="_static/documentation_options.js?v=55479182"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     
@@ -30,7 +30,7 @@
       <h3>Navigation</h3>
       <ul>
         <li class="responsive-menu"><a href="#sidebar-anchor" title="Navigation">&#9776;</a></li>
-        <li><a href="index.html">warning-plugin-6.2.0</a> &#187;</li> 
+        <li><a href="index.html">warning-plugin-6.2.1</a> &#187;</li> 
       </ul>
     </div>
     
@@ -137,6 +137,10 @@ and also traceability as it resides inside repository and provides option to
 adjust minimum and maximum per individual checker.</p>
 <section id="parse-for-sphinx-warnings">
 <h3>Parse for Sphinx Warnings<a class="headerlink" href="#parse-for-sphinx-warnings" title="Link to this heading">¶</a></h3>
+<p>When a log contains both Sphinx and Doxygen output, diagnostics such as
+<code class="docutils literal notranslate"><span class="pre">&lt;rst_prolog&gt;:9:</span> <span class="pre">WARNING:</span> <span class="pre">Unexpected</span> <span class="pre">unindent</span></code> count only towards Sphinx.
+Doxygen still accepts messages such as <code class="docutils literal notranslate"><span class="pre">&lt;unknown&gt;:1:</span> <span class="pre">Warning:</span> <span class="pre">...</span></code> and
+<code class="docutils literal notranslate"><span class="pre">&lt;unknown&gt;:1:</span> <span class="pre">...</span></code> without an explicit severity.</p>
 <p>After you saved your Sphinx warnings to the file, you can parse it with
 command:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># command line log file</span>
@@ -155,6 +159,11 @@ python<span class="w"> </span>-m<span class="w"> </span>mlx.warnings<span class=
 </section>
 <section id="parse-for-doxygen-warnings">
 <h3>Parse for Doxygen Warnings<a class="headerlink" href="#parse-for-doxygen-warnings" title="Link to this heading">¶</a></h3>
+<p>Indented continuation lines, such as the names of undocumented parameters,
+are included in the warning description in both verbose output and Code
+Quality reports. A new diagnostic starts a separate finding even if indented.
+In <code class="docutils literal notranslate"><span class="pre">exclude</span></code> patterns for this checker, <code class="docutils literal notranslate"><span class="pre">^</span></code> and <code class="docutils literal notranslate"><span class="pre">$</span></code> match at the start and
+end of each line of the warning.</p>
 <p>After you saved your Doxygen warnings to the file, you can parse it with
 command:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># command line log file</span>
@@ -634,7 +643,7 @@ development of the plugin. We encourage anyone to contribute to our repository.<
 
     <div class="footer" role="contentinfo">
     &#169; Copyright 2017-2019, Bavo Van Achte.
-      Last updated on Nov 30, 2026.
+      Last updated on Dec 29, 2026.
       Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.1.3.
     </div>
   </body>
