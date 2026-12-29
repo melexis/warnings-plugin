@@ -25,7 +25,15 @@ sphinx_pattern = re.compile(SPHINX_WARNING_REGEX)
 PYTHON_XMLRUNNER_REGEX = r"(\s*(?P<severity1>ERROR|FAILED) (\[\d+\.\d{3}s\]: \s*(?P<description1>.+)))\n?"
 xmlrunner_pattern = re.compile(PYTHON_XMLRUNNER_REGEX)
 
-COVERITY_WARNING_REGEX = r"(?P<path>[\w\.\\/\- ]+)(:(?P<line>\d+)(:(?P<column>\d+))?)?: ?CID (?P<cid>\d+) \(#(?P<curr>\d+) of (?P<max>\d+)\): (?P<checker>.+): (?P<classification>[\w ]+),.+"
+# Anchor to line start to prevent polynomial (O(n^2)) backtracking on non-matching lines.
+COVERITY_WARNING_REGEX = (
+    r"(?m)^[ \t]*"
+    r"(?P<path>(?:[A-Za-z]:[\\/])?[\w.\\/\-+()](?:[\w.\\/\-+() ]*[\w.\\/\-+()])?)"
+    r"(?::(?P<line>\d+)(?::(?P<column>\d+))?)?"
+    r": ?CID (?P<cid>\d+) \(#(?P<curr>\d+) of (?P<max>\d+)\)"
+    r": (?P<checker>[^\r\n]+?)"
+    r": (?P<classification>[\w ]+),[^\r\n]+"
+)
 coverity_pattern = re.compile(COVERITY_WARNING_REGEX)
 
 ANSI_ESCAPE_REGEX = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
