@@ -138,6 +138,11 @@ adjust minimum and maximum per individual checker.
 Parse for Sphinx Warnings
 -------------------------
 
+When a log contains both Sphinx and Doxygen output, diagnostics such as
+``<rst_prolog>:9: WARNING: Unexpected unindent`` count only towards Sphinx.
+Doxygen still accepts messages such as ``<unknown>:1: Warning: ...`` and
+``<unknown>:1: ...`` without an explicit severity.
+
 After you saved your Sphinx warnings to the file, you can parse it with
 command:
 

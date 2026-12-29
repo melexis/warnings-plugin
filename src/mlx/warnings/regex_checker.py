@@ -248,6 +248,15 @@ class DoxyChecker(RegexChecker):
     name = "doxygen"
     pattern = doxy_pattern
 
+    def _is_excluded(self, content):
+        # Doxygen allows <name>:line: text without a severity. This also
+        # matches Sphinx diagnostics such as <rst_prolog>:9: WARNING: ...
+        if content.startswith("<"):
+            diagnostic = sphinx_pattern.match(content)
+            if diagnostic and re.fullmatch(r"<[^<>]+>", diagnostic["path1"]):
+                return True
+        return super()._is_excluded(content)
+
 
 class SphinxChecker(RegexChecker):
     name = "sphinx"
