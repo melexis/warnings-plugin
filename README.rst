@@ -511,6 +511,34 @@ path to configuration file
 
 
 -------------
+Pylint Scores
+-------------
+
+Use ``--pylint MIN_SCORE`` to check the final score in a Pylint text report.
+A score below the minimum counts as one warning. The check fails if the input
+contains no Pylint rating.
+
+.. code-block:: bash
+
+    mlx-warnings --pylint 9.0 pylint.log
+    mlx-warnings --pylint 9.0 --ignore-retval --command pylint my_module.py
+
+Use ``--ignore-retval`` with ``--command`` to let the checker apply its limits
+to the report from a Pylint run.
+
+In a configuration file, set ``min_score`` along with the usual warning limits.
+The default minimum score for this checker is 10.
+
+.. code-block:: yaml
+
+    pylint:
+      enabled: true
+      min: 0
+      max: 0
+      min_score: 9.0
+
+
+-------------
 Other Options
 -------------
 
