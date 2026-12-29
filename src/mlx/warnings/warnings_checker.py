@@ -40,6 +40,7 @@ class DebugOnlyFilter(logging.Filter):
 class WarningsChecker:
     name = "checker"
     logging_fmt = "{checker.name_repr}: {message}"
+    pattern_flags = 0
 
     def __init__(self, verbose, output):
         """Constructor
@@ -169,7 +170,7 @@ class WarningsChecker:
                 raise TypeError("Expected a list value for exclude key in configuration file; got {}"
                                 .format(regexes.__class__.__name__))
             for regex in regexes:
-                pattern_container.append(re.compile(regex))
+                pattern_container.append(re.compile(regex, self.pattern_flags))
 
     def return_count(self):
         """Getter function for the amount of warnings found

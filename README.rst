@@ -164,6 +164,12 @@ command:
 Parse for Doxygen Warnings
 --------------------------
 
+Indented continuation lines, such as the names of undocumented parameters,
+are included in the warning description in both verbose output and Code
+Quality reports. A new diagnostic starts a separate finding even if indented.
+In ``exclude`` patterns for this checker, ``^`` and ``$`` match at the start and
+end of each line of the warning.
+
 After you saved your Doxygen warnings to the file, you can parse it with
 command:
 
