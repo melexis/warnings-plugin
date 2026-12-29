@@ -43,6 +43,12 @@ class TestDoxygenWarnings(TestCase):
         self.assertEqual(self.warnings.return_count(), 0)
         self.assertEqual(self.caplog.messages, [])
 
+    def test_sphinx_severity_in_doxygen_description(self):
+        dut = "<unknown>:5: Warning: Unsupported tag <b>: ERROR: text"
+        self.warnings.check(dut)
+        self.assertEqual(self.warnings.return_count(), 1)
+        self.assertEqual(self.caplog.messages, [dut])
+
     def test_single_warning(self):
         dut = "testfile.c:6: warning: group test: ignoring title \"Some test functions\" that does not match "\
               "old title \"Some freaky test functions\""

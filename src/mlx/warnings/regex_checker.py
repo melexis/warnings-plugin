@@ -253,7 +253,7 @@ class DoxyChecker(RegexChecker):
         # matches Sphinx diagnostics such as <rst_prolog>:9: WARNING: ...
         if content.startswith("<"):
             diagnostic = sphinx_pattern.match(content)
-            if diagnostic and diagnostic["path1"].endswith(">"):
+            if diagnostic and re.fullmatch(r"<[^<>]+>", diagnostic["path1"]):
                 return True
         return super()._is_excluded(content)
 
