@@ -7,6 +7,7 @@ __all__ = [
     "JUnitChecker",
     "PolyspaceChecker",
     "PolyspaceFamilyChecker",
+    "PylintChecker",
     "RobotChecker",
     "RobotSuiteChecker",
     "SphinxChecker",
@@ -24,6 +25,7 @@ from .code_quality import Finding
 from .exceptions import WarningsConfigError
 from .junit_checker import JUnitChecker
 from .polyspace_checker import PolyspaceChecker, PolyspaceFamilyChecker
+from .pylint_checker import PylintChecker
 from .regex_checker import CoverityChecker, DoxyChecker, SphinxChecker, XMLRunnerChecker
 from .robot_checker import RobotChecker, RobotSuiteChecker
 from .warnings import WarningsPlugin, warnings_wrapper

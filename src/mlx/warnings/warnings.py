@@ -10,6 +10,7 @@ import os
 import subprocess
 import sys
 from importlib.metadata import version
+from math import isfinite
 from pathlib import Path
 
 from ruamel.yaml import YAML
@@ -17,6 +18,7 @@ from ruamel.yaml import YAML
 from .exceptions import WarningsConfigError
 from .junit_checker import JUnitChecker
 from .polyspace_checker import PolyspaceChecker
+from .pylint_checker import PylintChecker
 from .regex_checker import CoverityChecker, DoxyChecker, SphinxChecker, XMLRunnerChecker
 from .robot_checker import RobotChecker
 
@@ -37,7 +39,7 @@ class WarningsPlugin:
         self.activated_checkers = {}
         self.cq_enabled = cq_enabled
         self.public_checkers = (SphinxChecker, DoxyChecker, JUnitChecker, XMLRunnerChecker, CoverityChecker,
-                                RobotChecker, PolyspaceChecker)
+                                RobotChecker, PolyspaceChecker, PylintChecker)
         self._minimum = 0
         self._maximum = 0
         self.count = 0
@@ -242,6 +244,8 @@ def warnings_wrapper(args):
     group1.add_argument("--coverity", dest="coverity", action="store_true")
     group1.add_argument("-d", "--doxygen", dest="doxygen", action="store_true")
     group1.add_argument("-j", "--junit", dest="junit", action="store_true")
+    group1.add_argument("--pylint", type=float, metavar="MIN_SCORE",
+                        help="Check the minimum score in Pylint output")
     group1.add_argument("-r", "--robot", dest="robot", action="store_true")
     group1.add_argument("-s", "--sphinx", dest="sphinx", action="store_true")
     group1.add_argument("-x", "--xmlrunner", dest="xmlrunner", action="store_true")
@@ -273,6 +277,8 @@ def warnings_wrapper(args):
                         help="Possible not-used flags from above are considered as command flags")
 
     args = parser.parse_args(args)
+    if args.pylint is not None and not isfinite(args.pylint):
+        parser.error("--pylint requires a finite score")
     code_quality_enabled = bool(args.code_quality)
     if args.output is not None and args.output.exists():
         os.remove(args.output)
@@ -286,7 +292,10 @@ def warnings_wrapper(args):
     warnings = WarningsPlugin(cq_enabled=code_quality_enabled)
     # Read config file
     if args.configfile is not None:
-        checker_flags = args.sphinx or args.doxygen or args.junit or args.coverity or args.xmlrunner or args.robot
+        checker_flags = any((
+            args.sphinx, args.doxygen, args.junit, args.coverity,
+            args.xmlrunner, args.robot, args.pylint is not None,
+        ))
         warning_args = args.maxwarnings or args.minwarnings or args.exact_warnings
         if checker_flags or warning_args:
             LOGGER.error("Configfile cannot be provided with other arguments")
@@ -303,6 +312,9 @@ def warnings_wrapper(args):
             warnings.activate_checker_name("xmlrunner", *logging_args)
         if args.coverity:
             warnings.activate_checker_name("coverity", *logging_args)
+        if args.pylint is not None:
+            pylint_checker = warnings.activate_checker(PylintChecker, *logging_args)
+            pylint_checker.minimum_score = args.pylint
         if args.robot:
             robot_checker = warnings.activate_checker_name("robot", *logging_args)
             if robot_checker is not None:
