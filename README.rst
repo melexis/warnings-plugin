@@ -200,6 +200,11 @@ between your source and target branch, e.g. 'main', which it then forwards to ``
 
     cov-run-desktop --text-output-style=oneline `git diff --name-only --ignore-submodules main`
 
+.. note::
+    The Coverity checker requires ``cov-run-desktop`` to be run with
+    ``--text-output-style=oneline`` so each defect is reported on a single line
+    matching the expected format.
+
 You can either pipe the results to a log file and pass it to the warnings-plugin, or you can use
 the ``--command`` argument to let the plugin invoke ``cov-run-desktop``.
 
