@@ -19,6 +19,30 @@ class TestDoxygenWarnings(TestCase):
         self.warnings.check(dut)
         self.assertEqual(self.warnings.return_count(), 0)
 
+    def test_sphinx_pseudo_files_in_mixed_log(self):
+        warnings = WarningsPlugin(cq_enabled=True)
+        sphinx = warnings.activate_checker_name("sphinx", True, None)
+        doxygen = warnings.activate_checker_name("doxygen", True, None)
+        warnings.check(
+            "<rst_prolog>:9: WARNING: Field list ends without a blank line\n"
+            "<unknown>:7: Warning: Found unknown command\n"
+            "<rst_epilog>:2: ERROR: Unexpected indentation\n"
+            "<unknown>:1: Detected potential recursive class relation\n"
+        )
+
+        self.assertEqual(warnings.return_count(), 4)
+        self.assertEqual(sphinx.count, 2)
+        self.assertEqual(doxygen.count, 2)
+        self.assertEqual([entry["location"]["path"] for entry in sphinx.cq_findings],
+                         ["<rst_prolog>", "<rst_epilog>"])
+        self.assertEqual([entry["description"] for entry in doxygen.cq_findings],
+                         ["Found unknown command", "Detected potential recursive class relation"])
+
+    def test_sphinx_pseudo_file_with_only_doxygen_enabled(self):
+        self.warnings.check("<rst_prolog>:9: WARNING: Unexpected unindent")
+        self.assertEqual(self.warnings.return_count(), 0)
+        self.assertEqual(self.caplog.messages, [])
+
     def test_single_warning(self):
         dut = "testfile.c:6: warning: group test: ignoring title \"Some test functions\" that does not match "\
               "old title \"Some freaky test functions\""
