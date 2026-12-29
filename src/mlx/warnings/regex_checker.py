@@ -9,7 +9,7 @@ from .warnings_checker import WarningsChecker
 # Continue on indented lines, unless the next line starts another diagnostic.
 DOXYGEN_DESCRIPTION = (
     r"[^\r\n]+"
-    r"(?:\r?\n[ \t]+(?=\S)(?![^\r\n]+:-?\d+:|(?:[Nn]otice|[Ww]arning|[Ee]rror):)[^\r\n]+)*"
+    r"(?:\r?\n[ \t]+(?=\S)(?![^\r\n]+:-?\d+:|[^\r\n]*\b(?:[Nn]otice|[Ww]arning|[Ee]rror): )[^\r\n]+)*"
 )
 DOXYGEN_WARNING_REGEX = (
     r"(?:(?P<path1>(?:[/.]|[A-Za-z]).+?):(?P<line1>-?\d+):\s*(?P<severity1>[Ww]arning|[Ee]rror)"
@@ -256,6 +256,7 @@ class CoverityClassificationChecker(WarningsChecker):
 
 class DoxyChecker(RegexChecker):
     name = "doxygen"
+    pattern_flags = re.MULTILINE
     pattern = doxy_pattern
 
 
